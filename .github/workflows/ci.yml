@@ -1,0 +1,27 @@
+
+name: Code Switching CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Project Code
+        uses: actions/checkout@v4
+
+      - name: Check Dataset
+        run: test -f dataset.csv
+
+      - name: Check Week 6 Notebook
+        run: test -f SI26_Week6_Minahil.ipynb
+
+      - name: Check Week 7 Notebook
+        run: test -f SI26_Week7_Minahil.ipynb
+
+      - name: Complete Workflow
+        run: echo "Code Switching CI completed successfully"
