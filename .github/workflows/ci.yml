@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-project:
+  build:
+    name: Build and Validate
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get Project Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Check Dataset
@@ -22,5 +23,23 @@ jobs:
       - name: Check Week 7 Notebook
         run: test -f SI26_Week7_Minahil.ipynb
 
-      - name: Complete Workflow
-        run: echo "Code Switching CI completed successfully"
+  test:
+    name: Run Project Tests
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Notebook Files
+        run: |
+          python -m json.tool SI26_Week6_Minahil.ipynb > /dev/null
+          python -m json.tool SI26_Week7_Minahil.ipynb > /dev/null
+
+      - name: Test Dataset
+        run: |
+          python -c "import csv; f=open('dataset.csv', encoding='utf-8-sig'); print('Dataset columns:', next(csv.reader(f)))"
+
+      - name: Complete Tests
+        run: echo "All project tests passed"
