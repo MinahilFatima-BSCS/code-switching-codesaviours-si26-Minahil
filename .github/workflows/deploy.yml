@@ -1,0 +1,72 @@
+
+name: Deploy Code Switching Project
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Project Files
+        run: |
+          mkdir public
+          cp README.md public/
+          cp dataset.csv public/
+          cp SI26_Week6_Minahil.ipynb public/
+          cp SI26_Week7_Minahil.ipynb public/
+
+      - name: Create Project Homepage
+        run: |
+          cat > public/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Code Switching Project</title>
+          </head>
+          <body>
+            <h1>Code Switching Project</h1>
+            <h2>Department of Computer Science</h2>
+            <p>University Project Repository</p>
+            <h3>Project Files</h3>
+            <ul>
+              <li><a href="README.md">Project README</a></li>
+              <li><a href="dataset.csv">Dataset</a></li>
+              <li><a href="SI26_Week6_Minahil.ipynb">Week 6 Notebook</a></li>
+              <li><a href="SI26_Week7_Minahil.ipynb">Week 7 Notebook</a></li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
